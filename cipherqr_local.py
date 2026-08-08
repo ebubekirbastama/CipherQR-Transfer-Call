@@ -38,6 +38,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 
 uploads = {}
 call_signals = []
+active_rooms = {}
 
 
 # ================= HTTPS / LOCAL CA =================
@@ -420,6 +421,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send_file(data_path, meta.get("name"), meta.get("mime"))
             return
 
+        if parsed.path == "/api/call/rooms":
+            now = time.time()
+            with lock:
+                stale = [rid for rid,room in active_rooms.items()
+                         if (not room.get("active")) or now - room.get("last_seen",0) > 12]
+                for rid in stale:
+                    active_rooms.pop(rid, None)
+                out = [{
+                    "room_id": room["room_id"],
+                    "host_id": room["host_id"],
+                    "host_name": room["host_name"],
+                    "mode": room["mode"],
+                    "participant_count": room.get("participant_count",1),
+                    "last_seen": room["last_seen"]
+                } for room in active_rooms.values()]
+            self._send_json(out)
+            return
+
         if parsed.path == "/api/call/signals":
             q = self._query()
             device = q.get("device", [""])[0]
@@ -597,6 +616,35 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send_json({"ok": True, "file_id": file_id})
             except Exception as e:
                 self._send_text("Dosya tamamlanamadı: " + str(e), 500)
+            return
+
+        if parsed.path == "/api/call/room/update":
+            room_id = str(body.get("room_id",""))[:120]
+            host_id = str(body.get("host_id",""))[:100]
+            host_name = str(body.get("host_name","Cihaz"))[:80]
+            mode = str(body.get("mode","audio"))[:20]
+            active = bool(body.get("active", True))
+            try:
+                participant_count = max(1, int(body.get("participant_count",1)))
+            except Exception:
+                participant_count = 1
+            if not room_id or not host_id:
+                self._send_text("Geçersiz oda bilgisi.",400)
+                return
+            with lock:
+                if active:
+                    active_rooms[room_id] = {
+                        "room_id": room_id,
+                        "host_id": host_id,
+                        "host_name": host_name,
+                        "mode": mode if mode in ("audio","video") else "audio",
+                        "participant_count": participant_count,
+                        "active": True,
+                        "last_seen": time.time()
+                    }
+                else:
+                    active_rooms.pop(room_id, None)
+            self._send_json({"ok":True})
             return
 
         if parsed.path == "/api/call/signal":

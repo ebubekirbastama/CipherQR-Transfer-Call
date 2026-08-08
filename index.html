@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>CipherQR Local V10 Modern</title>
+<title>CipherQR Local V13 Late Join</title>
 <style>
 :root {
   --bg:#090c11; --panel:#121722; --panel2:#171e2b; --border:#283244;
@@ -463,6 +463,65 @@ hr{border:0;border-top:1px solid var(--border);margin:16px 0}
 @media(max-width:420px){
   .devices{grid-template-columns:1fr}
 }
+
+
+.profile-card{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:linear-gradient(135deg,rgba(69,229,194,.06),rgba(141,131,255,.06))}
+.profile-avatar{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#061712;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 24px rgba(69,229,194,.14);flex:0 0 46px}
+.profile-main{min-width:0;flex:1}.profile-name{font-weight:850;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.profile-edit{flex:0 0 auto;padding:9px 11px;border-radius:10px}.profile-editor{display:none;margin-bottom:16px;padding:14px;border:1px solid rgba(69,229,194,.25);border-radius:14px;background:#0c131d}.profile-editor.show{display:block}
+.profile-editor .actions{display:flex;gap:8px;margin-top:10px}.name-success{margin-top:8px;font-size:12px;color:var(--accent);display:none}
+
+
+/* ===== V12 SOUND UX ===== */
+.sound-toggle{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--panel2);border-radius:999px;padding:8px 11px;color:var(--muted);font-size:12px;cursor:pointer;user-select:none;transition:.18s ease}
+.sound-toggle:hover{color:var(--text);border-color:rgba(69,229,194,.38);transform:translateY(-1px)}
+.sound-toggle.on{color:var(--accent);border-color:rgba(69,229,194,.35);box-shadow:0 0 18px rgba(69,229,194,.06)}
+.sound-icon{font-size:15px}
+
+
+/* ===== V13 AKTİF GÖRÜŞMEYE SONRADAN KATILMA ===== */
+.active-room-panel{
+  display:none;
+  margin:0 0 14px;
+  border:1px solid rgba(69,229,194,.28);
+  border-radius:16px;
+  padding:13px;
+  background:
+    linear-gradient(135deg,rgba(69,229,194,.08),rgba(141,131,255,.07)),
+    #0c131d;
+  box-shadow:0 14px 34px rgba(0,0,0,.18);
+}
+.active-room-panel.show{display:block}
+.active-room-head{
+  display:flex;align-items:center;gap:10px;margin-bottom:10px;
+}
+.active-room-pulse{
+  width:10px;height:10px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 0 0 rgba(69,229,194,.5);
+  animation:roomPulse 1.5s infinite;
+}
+@keyframes roomPulse{
+  0%{box-shadow:0 0 0 0 rgba(69,229,194,.45)}
+  70%{box-shadow:0 0 0 10px rgba(69,229,194,0)}
+  100%{box-shadow:0 0 0 0 rgba(69,229,194,0)}
+}
+.active-room-title{font-weight:850;font-size:14px}
+.active-room-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.active-room-list{display:grid;gap:8px}
+.active-room-item{
+  display:flex;align-items:center;gap:10px;
+  border:1px solid var(--border);border-radius:12px;padding:10px;
+  background:#0d141e;
+}
+.active-room-icon{
+  width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(69,229,194,.14),rgba(141,131,255,.14));
+  font-size:18px;flex:0 0 38px;
+}
+.active-room-info{min-width:0;flex:1}
+.active-room-name{font-weight:750;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.active-room-meta{font-size:10.5px;color:var(--muted);margin-top:3px}
+.join-room-btn{flex:0 0 auto;padding:9px 11px}
 
 </style>
 <script>
@@ -1780,11 +1839,35 @@ module.exports = QRCode;
 <div class="wrap">
   <header>
     <div>
-      <div class="brand">Cipher<span>QR</span> Local V10 Modern</div>
+      <div class="brand">Cipher<span>QR</span> Local V13 Late Join</div>
       <div class="small">QR sadece eşleştirme için · Yerel HTTPS · WebRTC ses/video</div>
     </div>
-    <div class="badge" id="roleBadge">Hazırlanıyor…</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="sound-toggle on" id="soundToggle" title="Uygulama seslerini aç/kapat">
+        <span class="sound-icon" id="soundIcon">🔊</span><span id="soundLabel">Ses Açık</span>
+      </button>
+      <div class="badge" id="roleBadge">Hazırlanıyor…</div>
+    </div>
   </header>
+
+  <div class="profile-card">
+    <div class="profile-avatar" id="profileAvatar">C</div>
+    <div class="profile-main">
+      <div class="profile-name" id="profileDisplayName">Cihaz</div>
+      <div class="profile-sub" id="profileRoleText">Diğer kullanıcılar sizi bu adla görür.</div>
+    </div>
+    <button class="secondary profile-edit" id="editProfileBtn">Adı Değiştir</button>
+  </div>
+
+  <div class="profile-editor" id="profileEditor">
+    <label>Kullanıcı / Cihaz Adı</label>
+    <input type="text" id="profileNameInput" maxlength="40" placeholder="Örn. Yusuf, Banko PC, Teknik Servis">
+    <div class="actions">
+      <button class="primary" id="saveProfileBtn">Kaydet</button>
+      <button class="secondary" id="cancelProfileBtn">Vazgeç</button>
+    </div>
+    <div class="name-success" id="profileSavedMsg">Ad güncellendi.</div>
+  </div>
 
   <div class="grid">
     <section class="card" id="pairCard">
@@ -1835,6 +1918,17 @@ module.exports = QRCode;
       <hr>
       <h2 style="font-size:17px">Toplu Sesli / Görüntülü Görüşme</h2>
       <p>Birden fazla telefonu/PC'yi seçebilirsiniz. Görüşme tam ağ (mesh) WebRTC ile yapılır; küçük ve orta gruplar içindir.</p>
+
+      <div class="active-room-panel" id="activeRoomPanel">
+        <div class="active-room-head">
+          <span class="active-room-pulse"></span>
+          <div>
+            <div class="active-room-title">Aktif görüşme var</div>
+            <div class="active-room-sub">Sonradan bağlandıysanız mevcut görüşmeye katılabilirsiniz.</div>
+          </div>
+        </div>
+        <div class="active-room-list" id="activeRoomList"></div>
+      </div>
 
       <div class="group-call-box" id="groupCallBox">
         <div class="small"><strong>Katılımcıları seç</strong></div>
@@ -1900,6 +1994,63 @@ const nameKey = 'cipherqr_local_device_name';
 let deviceName = localStorage.getItem(nameKey) || defaultName;
 if (!localStorage.getItem(nameKey)) localStorage.setItem(nameKey, deviceName);
 
+const profileDisplayName = document.getElementById('profileDisplayName');
+const profileAvatar = document.getElementById('profileAvatar');
+const profileRoleText = document.getElementById('profileRoleText');
+const profileEditor = document.getElementById('profileEditor');
+const profileNameInput = document.getElementById('profileNameInput');
+const profileSavedMsg = document.getElementById('profileSavedMsg');
+
+function initialsForName(name){
+  const parts=String(name||'C').trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return 'C';
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+function refreshProfileUI(){
+  profileDisplayName.textContent=deviceName;
+  profileAvatar.textContent=initialsForName(deviceName);
+  profileRoleText.textContent=(role==='pc'?'Bilgisayar':'Telefon / Mobil cihaz')+' · diğer kullanıcılar sizi bu adla görür';
+  profileNameInput.value=deviceName;
+  const ownTile=document.getElementById('participant-'+deviceId);
+  if(ownTile){
+    const n=ownTile.querySelector('.participant-name');
+    if(n) n.textContent=deviceName+' (Siz)';
+  }
+}
+refreshProfileUI();
+
+document.getElementById('editProfileBtn').addEventListener('click',()=>{
+  profileEditor.classList.add('show');
+  profileNameInput.value=deviceName;
+  profileNameInput.focus();
+  profileNameInput.select();
+});
+document.getElementById('cancelProfileBtn').addEventListener('click',()=>{
+  profileEditor.classList.remove('show');
+  profileSavedMsg.style.display='none';
+});
+document.getElementById('saveProfileBtn').addEventListener('click',async()=>{
+  const val=profileNameInput.value.trim().replace(/\s+/g,' ');
+  if(val.length<2){
+    profileSavedMsg.textContent='Ad en az 2 karakter olmalı.';
+    profileSavedMsg.style.display='block';
+    profileSavedMsg.style.color='var(--danger)';
+    return;
+  }
+  deviceName=val.slice(0,40);
+  localStorage.setItem(nameKey,deviceName);
+  refreshProfileUI();
+  profileSavedMsg.textContent='Ad güncellendi ve diğer cihazlara bildirildi.';
+  profileSavedMsg.style.color='var(--accent)';
+  profileSavedMsg.style.display='block';
+  try{await register();await loadDevices();}catch(e){}
+  setTimeout(()=>{profileEditor.classList.remove('show');profileSavedMsg.style.display='none'},1200);
+});
+profileNameInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter') document.getElementById('saveProfileBtn').click();
+});
+
 const roleBadge = document.getElementById('roleBadge');
 const pairCard = document.getElementById('pairCard');
 const pairUrlEl = document.getElementById('pairUrl');
@@ -1913,6 +2064,23 @@ const messages = document.getElementById('messages');
 
 roleBadge.textContent = role === 'pc' ? 'PC MODU' : 'TELEFON MODU';
 if (role !== 'pc') pairCard.classList.add('hidden');
+
+
+// ================= V12 SES MOTORU =================
+const soundToggle=document.getElementById('soundToggle');
+const soundIcon=document.getElementById('soundIcon');
+const soundLabel=document.getElementById('soundLabel');
+let soundsEnabled=localStorage.getItem('cipherqr_sounds_enabled')!=='0';
+let audioCtx=null; let audioUnlocked=false;
+function refreshSoundToggle(){soundToggle.classList.toggle('on',soundsEnabled);soundIcon.textContent=soundsEnabled?'🔊':'🔇';soundLabel.textContent=soundsEnabled?'Ses Açık':'Sessiz'}
+refreshSoundToggle();
+function ensureAudioContext(){if(!soundsEnabled)return null;if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;audioCtx=new AC()}if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});audioUnlocked=true;return audioCtx}
+function tone(freq=440,duration=.08,type='sine',volume=.035,delay=0){if(!soundsEnabled)return;const ctx=ensureAudioContext();if(!ctx)return;const t0=ctx.currentTime+delay;const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,t0);gain.gain.setValueAtTime(.0001,t0);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),t0+.008);gain.gain.exponentialRampToValueAtTime(.0001,t0+duration);osc.connect(gain);gain.connect(ctx.destination);osc.start(t0);osc.stop(t0+duration+.025)}
+function playUiSound(kind){if(!soundsEnabled)return;try{switch(kind){case'button':tone(620,.045,'sine',.018,0);tone(820,.035,'sine',.012,.025);break;case'success':tone(520,.08,'sine',.03,0);tone(660,.09,'sine',.032,.07);tone(880,.12,'sine',.035,.14);break;case'message':tone(784,.10,'sine',.04,0);tone(1046,.14,'sine',.045,.09);break;case'connect':tone(440,.07,'triangle',.025,0);tone(660,.08,'triangle',.028,.07);tone(880,.11,'triangle',.03,.14);break;case'disconnect':tone(660,.08,'triangle',.025,0);tone(440,.12,'triangle',.026,.08);break;case'call':tone(659,.16,'sine',.045,0);tone(784,.16,'sine',.045,.18);tone(988,.20,'sine',.048,.36);break;case'error':tone(220,.13,'sawtooth',.025,0);tone(180,.16,'sawtooth',.025,.11);break}}catch(e){}}
+soundToggle.addEventListener('click',e=>{e.stopPropagation();soundsEnabled=!soundsEnabled;localStorage.setItem('cipherqr_sounds_enabled',soundsEnabled?'1':'0');refreshSoundToggle();if(soundsEnabled){ensureAudioContext();playUiSound('success')}});
+['pointerdown','touchstart','keydown'].forEach(evt=>document.addEventListener(evt,()=>{if(!audioUnlocked&&soundsEnabled)ensureAudioContext()},{once:true,passive:true}));
+document.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn||btn.id==='soundToggle'||btn.disabled)return;playUiSound('button')},true);
+let knownDeviceIds=null;
 
 function api(path, options={}) {
   const sep = path.includes('?') ? '&' : '?';
@@ -1985,6 +2153,10 @@ async function loadDevices() {
     if (!r.ok) throw new Error(await r.text());
     const list = await r.json();
     const others = list.filter(d => d.device_id !== deviceId);
+
+    const currentIds=new Set(others.map(d=>d.device_id));
+    if(knownDeviceIds!==null){const joined=[...currentIds].filter(id=>!knownDeviceIds.has(id));const left=[...knownDeviceIds].filter(id=>!currentIds.has(id));if(joined.length)playUiSound('connect');if(left.length)playUiSound('disconnect')}
+    knownDeviceIds=currentIds;
 
     if (role === 'pc') {
       devicesEl.innerHTML = '';
@@ -2075,9 +2247,11 @@ document.getElementById('sendText').addEventListener('click', async () => {
     await sendEnvelope({kind:'text', text});
     document.getElementById('textInput').value='';
     sendStatus.textContent='Metin gönderildi.';
+    playUiSound('success');
     sendStatus.className='status ok';
   } catch(e) {
     sendStatus.textContent='Gönderilemedi: '+e.message;
+    playUiSound('error');
     sendStatus.className='status err';
   }
 });
@@ -2165,9 +2339,11 @@ document.getElementById('sendFile').addEventListener('click', async () => {
     await uploadLargeFile(f, to);
     document.getElementById('fileInput').value='';
     sendStatus.textContent='Dosya gönderildi: '+f.name;
+    playUiSound('success');
     sendStatus.className='status ok';
   } catch(e) {
     sendStatus.textContent='Dosya gönderilemedi: '+e.message;
+    playUiSound('error');
     sendStatus.className='status err';
   }
 });
@@ -2223,6 +2399,7 @@ async function pollMessages() {
       try {
         const obj = await decryptEnvelope(msg.envelope);
         appendMessage(msg, obj);
+        playUiSound('message');
         recvStatus.textContent='Yeni içerik alındı.';
         recvStatus.className='status ok';
       } catch(e) {
@@ -2276,6 +2453,126 @@ const participantGrid = document.getElementById('participantGrid');
 const callMemberList = document.getElementById('callMemberList');
 const ownMicEnabled = document.getElementById('ownMicEnabled');
 const ownCameraEnabled = document.getElementById('ownCameraEnabled');
+const activeRoomPanel = document.getElementById('activeRoomPanel');
+const activeRoomList = document.getElementById('activeRoomList');
+let knownActiveRoomIds = new Set();
+let roomHeartbeatTimer = null;
+
+
+async function updateRoomPresence(active=true){
+  if(!roomId || !isRoomHost) return;
+  try{
+    await api('/api/call/room/update',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        room_id:roomId,
+        host_id:deviceId,
+        host_name:deviceName,
+        mode:roomMode || 'audio',
+        active:!!active,
+        participant_count:1 + peers.size
+      })
+    });
+  }catch(e){}
+}
+
+async function requestJoinRoom(room){
+  if(roomId){
+    callStatus.textContent='Zaten bir görüşmedesiniz.';
+    callStatus.className='status err';
+    return;
+  }
+  try{
+    playUiSound('button');
+    callStatus.textContent='Görüşmeye katılma isteği gönderiliyor…';
+    callStatus.className='status';
+    const r=await sendSignal(room.host_id,{
+      type:'join_request',
+      room_id:room.room_id,
+      requested_mode:room.mode
+    });
+    callStatus.textContent='Katılma isteği gönderildi. Yönetici onayı bekleniyor…';
+    callStatus.className='status ok';
+  }catch(e){
+    callStatus.textContent='Katılma isteği gönderilemedi: '+e.message;
+    callStatus.className='status err';
+    playUiSound('error');
+  }
+}
+
+function renderActiveRooms(rooms){
+  const available=(rooms||[]).filter(r=>r.host_id!==deviceId && (!roomId || r.room_id!==roomId));
+  activeRoomList.innerHTML='';
+  if(!available.length){
+    activeRoomPanel.classList.remove('show');
+    knownActiveRoomIds = new Set();
+    return;
+  }
+
+  activeRoomPanel.classList.add('show');
+  const currentIds=new Set(available.map(r=>r.room_id));
+
+  // Sonradan yeni bir aktif görüşme görünürse bildirim sesi.
+  if(knownActiveRoomIds.size){
+    const newlyVisible=[...currentIds].filter(id=>!knownActiveRoomIds.has(id));
+    if(newlyVisible.length) playUiSound('call');
+  }else if(available.length){
+    // Sayfaya yeni bağlanan kullanıcı aktif görüşme bulduğunda bir kez uyar.
+    playUiSound('message');
+  }
+  knownActiveRoomIds=currentIds;
+
+  available.forEach(room=>{
+    const item=document.createElement('div');
+    item.className='active-room-item';
+
+    const icon=document.createElement('div');
+    icon.className='active-room-icon';
+    icon.textContent=room.mode==='video'?'📹':'🎙';
+
+    const info=document.createElement('div');
+    info.className='active-room-info';
+    const name=document.createElement('div');
+    name.className='active-room-name';
+    name.textContent=(room.host_name||'Yönetici')+' tarafından başlatılan '+(room.mode==='video'?'görüntülü':'sesli')+' görüşme';
+    const meta=document.createElement('div');
+    meta.className='active-room-meta';
+    meta.textContent=(room.participant_count||1)+' katılımcı · aktif';
+    info.append(name,meta);
+
+    const btn=document.createElement('button');
+    btn.className='primary join-room-btn';
+    btn.textContent='Katıl';
+    btn.onclick=()=>requestJoinRoom(room);
+
+    item.append(icon,info,btn);
+    activeRoomList.appendChild(item);
+  });
+}
+
+async function pollActiveRooms(){
+  try{
+    const r=await api('/api/call/rooms');
+    if(!r.ok) return;
+    const rooms=await r.json();
+    renderActiveRooms(rooms);
+  }catch(e){}
+}
+
+function startRoomHeartbeat(){
+  if(roomHeartbeatTimer) clearInterval(roomHeartbeatTimer);
+  roomHeartbeatTimer=setInterval(()=>{
+    if(roomId && isRoomHost) updateRoomPresence(true);
+  },3000);
+}
+
+function stopRoomHeartbeat(){
+  if(roomHeartbeatTimer){
+    clearInterval(roomHeartbeatTimer);
+    roomHeartbeatTimer=null;
+  }
+}
 
 function ensureMediaAvailable(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -2615,6 +2912,9 @@ async function startGroupCall(mode){
     addHostControls(m.id,m.name);
   }
 
+  await updateRoomPresence(true);
+  startRoomHeartbeat();
+
   callStatus.textContent=members.length+' katılımcıya davet gönderildi.';
   callStatus.className='status ok';
 }
@@ -2716,15 +3016,42 @@ async function pollSignals(){
       lastSignalId=Math.max(lastSignalId,msg.id);
       const sig=msg.signal||{};
 
-      if(sig.type==='group_invite'){
+      if(sig.type==='join_request' && isRoomHost && sig.room_id===roomId){
+        playUiSound('message');
+        const allow=confirm((msg.from_name||'Yeni kullanıcı')+' aktif görüşmeye katılmak istiyor. Kabul edilsin mi?');
+        if(allow){
+          peerNames.set(msg.from,msg.from_name||'Katılımcı');
+          await sendSignal(msg.from,{
+            type:'group_invite',
+            room_id:roomId,
+            mode:roomMode,
+            host_id:deviceId,
+            host_name:deviceName,
+            late_join:true
+          });
+          callStatus.textContent=(msg.from_name||'Katılımcı')+' için katılım daveti gönderildi.';
+          callStatus.className='status ok';
+        }else{
+          await sendSignal(msg.from,{type:'join_reject',room_id:roomId});
+        }
+      }
+      else if(sig.type==='join_reject'){
+        callStatus.textContent='Görüşmeye katılma isteğiniz reddedildi.';
+        callStatus.className='status err';
+        playUiSound('error');
+      }
+      else if(sig.type==='group_invite'){
+        playUiSound('call'); setTimeout(()=>playUiSound('call'),650);
         await acceptGroupInvite(msg,sig);
       }
       else if(sig.type==='group_accept' && isRoomHost && sig.room_id===roomId){
+        playUiSound('connect');
         peerNames.set(msg.from,msg.from_name||'Katılımcı');
         await hostConnectNewMember(msg.from,msg.from_name||'Katılımcı');
         const tile=ensureParticipantTile(msg.from,msg.from_name||'Katılımcı');
         tile.querySelector('.participant-state').textContent='katıldı';
         addHostControls(msg.from,msg.from_name||'Katılımcı');
+        updateRoomPresence(true);
       }
       else if(sig.type==='group_reject' && isRoomHost && sig.room_id===roomId){
         const tile=ensureParticipantTile(msg.from,msg.from_name||'Katılımcı');
@@ -2774,6 +3101,10 @@ async function pollSignals(){
 }
 
 async function endGroupCall(notify=true){
+  if(roomId && isRoomHost){
+    await updateRoomPresence(false);
+    stopRoomHeartbeat();
+  }
   if(notify && roomId){
     if(isRoomHost){
       for(const peerId of peerNames.keys()){
@@ -2858,7 +3189,9 @@ async function boot() {
     setInterval(loadDevices, 3000);
     setInterval(pollMessages, 1200);
     setInterval(pollSignals, 900);
+    setInterval(pollActiveRooms, 2000);
     pollMessages();
+    pollActiveRooms();
   } catch(e) {
     sendStatus.textContent='Başlatılamadı: '+e.message;
     sendStatus.className='status err';
